@@ -17,6 +17,29 @@ fetch(`https://api.github.com/repos/${REPO}/releases/latest`)
   })
   .catch(() => {});
 
+// Love is: галерея и покупка
+(() => {
+  const img = $('#loveImg'), thumbs = $$('#loveThumbs button'), stub = $('#payStub');
+  let n = 0;
+  function show(i) {
+    n = (i + thumbs.length) % thumbs.length;
+    img.src = thumbs[n].firstElementChild.getAttribute('src');
+    img.alt = thumbs[n].getAttribute('aria-label');
+    $('#loveCount').textContent = `${n + 1} / ${thumbs.length}`;
+    thumbs.forEach((t, k) => { t.classList.toggle('on', k === n); t.toggleAttribute('aria-current', k === n); });
+    const strip = $('#loveThumbs'), t = thumbs[n];
+    strip.scrollTo({ left: t.offsetLeft - (strip.clientWidth - t.clientWidth) / 2, behavior: calm ? 'auto' : 'smooth' });
+  }
+  thumbs.forEach((t, k) => t.onclick = () => show(k));
+  $('#lovePrev').onclick = () => show(n - 1);
+  $('#loveNext').onclick = () => show(n + 1);
+  let x = null;
+  img.addEventListener('pointerdown', e => x = e.clientX);
+  img.addEventListener('pointerup', e => { if (x !== null && Math.abs(e.clientX - x) > 40) show(n + (e.clientX < x ? 1 : -1)); x = null; });
+  img.draggable = false;
+  $('#buy').onclick = () => stub.showModal();
+})();
+
 // reveal
 const io = new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }

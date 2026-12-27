@@ -186,3 +186,31 @@ footer nav a:hover{color:#fff}
 .doc h2{text-align:left;font-size:21px;margin:32px 0 10px}
 .doc p{color:#cfcfcf;margin-bottom:10px;font-size:16px}
 .doc .date{color:var(--muted)}
+
+.build{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;margin-top:8px;align-items:start}
+.gallery,.tariff,.more{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.view{position:relative;aspect-ratio:16/10;background:#000;border-radius:12px;overflow:hidden}
+.view img{width:100%;height:100%;object-fit:contain;touch-action:pan-y;user-select:none}
+.arrow{position:absolute;top:50%;margin-top:-22px;width:44px;height:44px;border-radius:50%;border:1px solid #444;background:#000b;font-size:28px;line-height:1}
+.arrow:hover{background:#fff;color:#000}
+.prev{left:10px}.next{right:10px}
+.count{position:absolute;right:10px;bottom:10px;background:#000b;border-radius:99px;padding:2px 12px;font-size:13px}
+.thumbs{position:relative;display:flex;gap:8px;overflow-x:auto;margin-top:12px;padding-bottom:8px;scrollbar-width:thin;scrollbar-color:#444 transparent}
+.thumbs button{flex:0 0 96px;height:60px;padding:0;border:2px solid transparent;border-radius:10px;overflow:hidden;background:#000;opacity:.6}
+.thumbs button.on{border-color:#ff8fb8;opacity:1}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.tariff{display:flex;flex-direction:column;gap:12px;padding:24px}
+.tariff h3{font-size:26px}
+.tariff p{color:var(--muted);font-size:15px}
+.price{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:auto}
+.price strong{font-size:46px;font-weight:900}
+.price span,.tariff small{color:var(--muted);font-size:13px}
+.tariff small a,dialog a{text-decoration:underline}
+.more{margin-top:18px;padding:24px}
+.more ul{columns:2;column-gap:40px;margin-top:14px;padding-left:18px}
+.more li{color:#cfcfcf;font-size:15px;margin-bottom:8px;break-inside:avoid}
+dialog{margin:auto;width:min(440px,100% - 32px);background:var(--card);color:var(--ink);border:1px solid #444;border-radius:18px;padding:28px;text-align:center}
+dialog::backdrop{background:#000c}
+dialog p{color:var(--muted);margin:10px 0}
+dialog form{margin-top:18px}
+@media(max-width:900px){.build{grid-template-columns:minmax(0,1fr)}.more ul{columns:1}}
