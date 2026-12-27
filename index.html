@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CUSTOMIZE для HASSLE ONLINE: скачать лаунчер</title>
+<meta name="description" content="Лаунчер CUSTOMIZE для HASSLE ONLINE: ган-паки, магнитола, стробоскопы, свои звуки и другие функции в один клик.">
+<meta name="theme-color" content="#0a0a0a">
+<meta property="og:title" content="CUSTOMIZE для HASSLE ONLINE">
+<meta property="og:description" content="Ган-паки и функции для вашей игры в один клик.">
+<meta property="og:image" content="https://weideriii.github.io/customize/share.jpg">
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="garland" aria-hidden="true"></div>
+
+<header class="nav">
+  <a class="brand" href="#top"><img src="logo.png" alt="" width="30" height="30"><b>CUSTOMIZE</b></a>
+  <nav>
+    <a href="#packs">Ган-паки</a>
+    <a href="#features">Функции</a>
+    <a href="#start">Как начать</a>
+  </nav>
+  <a class="btn small js-download" href="https://github.com/weideriii/customize/releases/latest/download/CUSTOMIZE.exe">Скачать</a>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="logo-wrap enter" style="--d:0s">
+      <img src="logo.png" alt="Логотип CUSTOMIZE" width="256" height="256">
+      <i aria-hidden="true"></i>
+    </div>
+    <h1 class="enter" style="--d:.12s">CUSTOMIZE</h1>
+    <p class="ny enter" style="--d:.2s">для HASSLE ONLINE</p>
+    <p class="lead enter" style="--d:.28s">Неофициальный лаунчер сборок: ган-паки и новые функции ставятся одной кнопкой.</p>
+    <div class="cta enter" style="--d:.36s">
+      <a href="https://github.com/weideriii/customize/releases/latest/download/CUSTOMIZE.exe" class="btn big js-download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 20h16"/></svg>СКАЧАТЬ ЛАУНЧЕР</a>
+      <p class="note js-note">Версия 0.2.18 для Windows, 114 МБ</p>
+    </div>
+    <div class="stage enter" style="--d:.5s">
+      <div class="shot" id="shot"><img src="launcher.webp" alt="Главный экран лаунчера: персонаж, сервер, сборка и кнопка «Играть»" width="1900" height="1006"></div>
+    </div>
+  </section>
+
+  <section id="packs" class="block">
+    <h2 class="reveal">10 ган-паков <span>на выбор</span></h2>
+    <p class="sub reveal">Сайга, эмка и дигл в одном стиле. Нажмите на пак и посмотрите.</p>
+    <div class="showcase reveal">
+      <div class="gun" id="gun">
+        <img id="gunImg" src="gun-love.webp" alt="Ган-пак «Love is»" width="573" height="320">
+      </div>
+      <div class="gun-bar">
+        <div><h3 id="gunName">Ган-пак «Love is»</h3><p id="gunText">Розовый с сердечками.</p></div>
+        <button class="btn ghost" id="equip" type="button">Поставить</button>
+      </div>
+      <i class="timer" id="timer" aria-hidden="true"></i>
+    </div>
+    <div class="chips reveal" id="chips" role="group" aria-label="Выбор ган-пака"></div>
+  </section>
+
+  <section id="features" class="block">
+    <h2 class="reveal">Функции, <span>которые можно потрогать</span></h2>
+    <p class="sub reveal">Часть из них работает прямо здесь: кликайте.</p>
+    <div class="grid">
+
+      <article class="card wide reveal">
+        <div class="media radio"><img src="f-radio.webp" alt="Окно магнитолы со списком песен" loading="lazy">
+          <div class="eq" data-bars="24" aria-hidden="true"></div></div>
+        <h3>Магнитола <kbd>F9</kbd></h3>
+        <p>Музыка прямо в машине. Выбирайте песню из каталога или добавляйте свою.</p>
+      </article>
+
+      <article class="card reveal">
+        <div class="media strobe" id="strobe" data-mode="2"><img src="f-strobe.webp" alt="Машина с мигающими фарами" loading="lazy">
+          <i class="lamp l"></i><i class="lamp r"></i></div>
+        <h3>Стробоскопы</h3>
+        <p>Четыре вида мигания: от <code>/st 1</code> до <code>/st 4</code>. Видите только вы.</p>
+        <div class="seg" id="strobeBtns" role="group" aria-label="Режим стробоскопа">
+          <button type="button">1</button><button type="button" class="on">2</button><button type="button">3</button><button type="button">4</button>
+        </div>
+      </article>
+
+      <article class="card wide reveal">
+        <div class="media dino"><canvas id="dino" width="720" height="360" tabindex="0" aria-label="Мини-игра «Динозаврик». Пробел или клик: прыжок"></canvas></div>
+        <h3>Игра «Динозаврик»</h3>
+        <p>Прыгайте через кактусы, пока ждёте пейдей. Кликните по полю или нажмите пробел.</p>
+      </article>
+
+      <article class="card reveal">
+        <button type="button" class="media hit" id="hit" aria-label="Проверить звук попадания"><img src="f-hits.webp" alt="" loading="lazy"><span class="marker"></span></button>
+        <h3>Звуки попадания</h3>
+        <p>Попали по игроку, и звучит капля. Можно поставить свой звук. Нажмите на картинку.</p>
+      </article>
+
+      <article class="card reveal">
+        <button type="button" class="media shoot" id="shoot" aria-label="Показать волну выстрела"><span class="eq tall" data-bars="42"></span></button>
+        <h3>Кастом звуки</h3>
+        <p>Новые выстрелы у эмки, дигла и сайги. Можно загрузить свои. Нажмите на волну.</p>
+      </article>
+
+      <article class="card reveal">
+        <div class="media pay"><div class="toast"><b>₽</b><div><small>Зарплата</small><strong>+45 000 ₽</strong></div><time>15:00</time></div>
+          <div class="eq" data-bars="30" aria-hidden="true"></div></div>
+        <h3>Свой звук пейдея</h3>
+        <p>Пришла зарплата, и вы это услышите. Свой звук длиной до 10 секунд.</p>
+      </article>
+
+      <article class="card reveal">
+        <div class="media"><img src="f-calc.webp" alt="Калькулятор в игровом телефоне" loading="lazy"></div>
+        <h3>Калькулятор</h3>
+        <p>Считайте прямо в телефоне, мышкой или с клавиатуры.</p>
+      </article>
+
+      <article class="card reveal">
+        <div class="media"><img src="f-deals.webp" alt="Учёт покупок и продаж в телефоне" loading="lazy"></div>
+        <h3>Мои сделки</h3>
+        <p>Запишите, что купили и за сколько продали. Телефон сам посчитает заработок.</p>
+      </article>
+
+      <article class="card reveal">
+        <div class="media"><img src="f-login.webp" alt="Окно входа на фоне ночного города" loading="lazy"></div>
+        <h3>Своё окно входа</h3>
+        <p>Ночной город там, где вводите пароль. Вместо него можно поставить своё фото.</p>
+      </article>
+
+      <article class="card reveal">
+        <div class="media"><img src="f-realty.webp" alt="Карточки квартиры и супермаркета" loading="lazy"></div>
+        <h3>Карточка недвижимости</h3>
+        <p>Компактная карточка вместо большого окна, в стиле вашей сборки.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="art">
+    <img id="art" src="hero.webp" alt="Персонаж у мотоцикла на заснеженной заправке" width="1326" height="718" loading="lazy">
+    <div class="art-text reveal"><small>Лаунчер · версия 0.2.18</small><h2>CUSTOMIZE для HASSLE ONLINE</h2></div>
+  </section>
+
+  <section id="start" class="block">
+    <h2 class="reveal">Три шага <span>до игры</span></h2>
+    <ol class="steps">
+      <li class="reveal"><b>1</b><h3>Скачайте</h3><p>Нажмите кнопку, и загрузка начнётся сразу.</p></li>
+      <li class="reveal"><b>2</b><h3>Настройте</h3><p>Выберите персонажа, сервер, ган-пак и нужные функции.</p></li>
+      <li class="reveal"><b>3</b><h3>Играйте</h3><p>Нажмите «Играть». Всё выбранное уже стоит.</p></li>
+    </ol>
+    <p class="warn reveal">Если Windows покажет синее окно «Система Windows защитила ваш компьютер», это предупреждение о неизвестном издателе. Запускайте файл, только если скачали его с этого сайта: «Подробнее», затем «Выполнить в любом случае».</p>
+  </section>
+
+  <section class="final">
+    <img src="logo.png" alt="" width="120" height="120" class="reveal">
+    <h2 class="reveal">Соберите игру под себя</h2>
+    <a href="https://github.com/weideriii/customize/releases/latest/download/CUSTOMIZE.exe" class="btn big js-download reveal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 20h16"/></svg>СКАЧАТЬ ЛАУНЧЕР</a>
+    <p class="note js-note">Версия 0.2.18 для Windows, 114 МБ</p>
+  </section>
+</main>
+
+<footer>CUSTOMIZE · неофициальный лаунчер для HASSLE ONLINE · С новым 2027 годом</footer>
+<script src="main.js"></script>
+</body>
+</html>
