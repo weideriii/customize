@@ -82,12 +82,12 @@ packs.forEach(([id, name, , color], i) => {
   b.type = 'button'; b.textContent = name; b.style.setProperty('--c', color);
   b.onclick = () => { auto = false; show(i); };
   chips.append(b);
-  new Image().src = `gun-${id}.webp`;
+  new Image().src = `gun-${id}.webp?v=7`;
 });
 function show(i) {
   current = i;
   const [id, name, text, color] = packs[i];
-  gunImg.src = `gun-${id}.webp`;
+  gunImg.src = `gun-${id}.webp?v=7`;
   gunImg.alt = `Ган-пак «${name}»`;
   $('#gunName').textContent = `Ган-пак «${name}»`;
   $('#gunText').textContent = text;
@@ -159,57 +159,120 @@ $$('#strobeBtns button').forEach((b, i, all) => b.onclick = () => {
   $('#strobe').dataset.mode = i + 1;
 });
 
-// dino game
+// dino game: рисунок и правила те же, что у «Динозаврика» в телефоне сборки
 (() => {
-  const cv = $('#dino'), g = cv.getContext('2d'), W = 720, H = 360, GROUND = 300;
-  let y, vy, cacti, speed, score, best = 0, state = 'idle', visible = false, raf = 0, last = 0;
-  try { best = +localStorage.getItem('dino') || 0; } catch {}
-  function reset() { y = 0; vy = 0; cacti = [{ x: W + 80, h: 56 }]; speed = 360; score = 0; }
-  function box(x, yy, w, h, r = 6) { g.beginPath(); g.roundRect(x, yy, w, h, r); g.fill(); }
+  const cv = $('#dino'), g = cv.getContext('2d'), P = d => new Path2D(d);
+  const LOOP = 400, HOME = 30, G = 1900, JUMP = 590, SLOW = 210, FAST = 400;
+  const PINK = '#ff8ab0', DARK = '#ba5f7e', LIGHT = '#ffd3e1', INK = '#2a1020', GREEN = '#5fcf9b', DEEP = '#3f9f78', SUN = '#ffd36b';
+  const fill = (d, c) => ({ p: P(d), c }), line = (d, c, w) => ({ p: P(d), c, w });
+  const paint = list => list.forEach(s => {
+    if (!s.w) { g.fillStyle = s.c; g.fill(s.p); return; }
+    g.strokeStyle = s.c; g.lineWidth = s.w; g.lineCap = g.lineJoin = 'round'; g.stroke(s.p);
+  });
+  const dot = (x, y, r, c) => fill(`M${x} ${y}a${r} ${r} 0 1 0 .01 0Z`, c);
+  // позы: 0 стоит, 1 и 2 шаги, 3 прыжок, 4 врезался
+  const poses = [0, 1, 2, 3, 3].map((n, i) => {
+    const a = [40, 36, 41, 38][n], b = [40, 41, 36, 36][n], dead = i === 4;
+    return [
+      fill('M17 38C8 39 2 34 1 26C5 31 10 31 14 28Z', PINK), fill('M20 12L14 10L17 17ZM17 19L10 18L14 25Z', DARK),
+      fill(`M13 ${a}h7v4a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2Z`, DARK), fill(`M23 ${b}h7v4a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2Z`, PINK),
+      fill('M18 14C18 7 23 4 30 4H36C42 4 46 8 46 13C46 19 42 22 36 22H33C34 25 34 28 34 31C34 38 30 42 23 42C15 42 11 37 12 30C13 24 18 21 18 14Z', PINK),
+      fill('M27 25C31 26 32 29 32 32C32 37 29 40 25 40C23 36 23 29 27 25Z', LIGHT), line('M31 28l4 2', DARK, 2.4),
+      ...(dead ? [line('M32 9.5l4 4M36 9.5l-4 4', INK, 1.7)] : [dot(34, 9, 2.6, INK), dot(34.9, 9.8, .9, '#fff')]),
+      dot(39.5, 14.3, 1.7, LIGHT), line(dead ? 'M37 19h4' : 'M36 18.4c1.5 1.2 3.5 1.2 5 0', DARK, 1.3)
+    ];
+  });
+  const cactus = (x, h, big) => {
+    const t = 46 - h, w = big ? 8 : 6, c = x + 8;
+    return [line(`M${c} ${t + w / 2}V46`, GREEN, w), line(`M${c} ${t + h * .62}h-5.5v${-h * .24}`, GREEN, 4),
+      line(`M${c} ${t + h * .72}h5.5v${-h * .28}`, DEEP, 4), dot(c, t - 1.5, 2.5, SUN)];
+  };
+  const bird = up => [fill('M8 13C10 8 17 7 22 9L31 7L26 13C24 18 13 19 8 13Z', '#b9a2ff'), fill('M8 13L0 14.5L9 10Z', SUN),
+    fill(up ? 'M15 11L18 0L24 10Z' : 'M15 12L19 23L24 12Z', '#8f78e0'), dot(11.5, 10.6, 1.1, INK)];
+  const wings = [bird(true), bird(false)];
+  const kinds = [
+    { w: 17, h: 32, from: 0, pic: cactus(0, 32) },
+    { w: 32, h: 32, from: 0, pic: [...cactus(0, 32), ...cactus(16, 27)] },
+    { w: 17, h: 42, from: 0, pic: cactus(0, 42, true) },
+    { w: 48, h: 33, from: 265, pic: [...cactus(0, 28), ...cactus(16, 33), ...cactus(31, 26)] },
+    { w: 33, h: 42, from: 285, pic: [...cactus(0, 42, true), ...cactus(17, 34)] },
+    { w: 34, h: 20, y: 6, from: 250 }, { w: 34, h: 20, y: 62, from: 250 }
+  ];
+  const hills = P('M0 60V38C22 38 34 14 58 14C84 14 92 40 116 40C136 40 146 26 166 26C190 26 200 48 226 48C252 48 262 8 292 8C324 8 332 38 356 38C376 38 384 38 400 38H401V60Z');
+  const dots = P('M12 9h16M52 15h6M88 8h9M131 13h22M178 8h5M214 16h12M262 9h26M308 15h6M337 8h10M372 14h15');
+  let k = 2, W = 480, H = 240, land = 187;                    // размеры в единицах игры
+  let state = 'ready', best = 0, visible = false, raf = 0, last = 0, over = 0, record = false, down = false;
+  let y, v, speed, run, next, list, time, day;
+  try { best = Math.floor(+localStorage.getItem('dino2')) || 0; } catch {}
+  const score = () => Math.floor(run / 23), digits = n => String(n).padStart(5, '0');
+  function reset() { y = v = run = time = day = 0; speed = SLOW; next = 340; list = []; }
+  function size() {
+    const r = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h) return;
+    cv.width = Math.round(w * r); cv.height = Math.round(h * r);
+    W = w < 480 ? 340 : 480; k = cv.width / W; H = cv.height / k; land = H * .78; draw();
+  }
+  const at = (x, yy, f) => { g.save(); g.translate(x, yy); f(); g.restore(); };
+  function text(t, x, yy, px, c, align = 'left', weight = 700) { g.font = `${weight} ${px}px "Golos Text",sans-serif`; g.textAlign = align; g.fillStyle = c; g.fillText(t, x, yy); }
   function draw() {
-    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
-    g.fillStyle = '#2c2c2c'; g.beginPath(); g.moveTo(0, GROUND);
-    for (let x = 0; x <= W; x += 20) g.lineTo(x, 225 + Math.sin(x / 85) * 30);
-    g.lineTo(W, GROUND); g.fill();
-    g.fillStyle = '#777'; g.fillRect(0, GROUND, W, 2);
-    g.fillStyle = '#cfcfcf';
-    cacti.forEach(c => { box(c.x, GROUND - c.h, 18, c.h, 9); box(c.x - 12, GROUND - c.h + 16, 16, 10); box(c.x + 14, GROUND - c.h + 26, 16, 10); });
-    const b = GROUND - y, step = state === 'run' && y === 0 ? Math.floor(score) % 2 : 0;
-    g.fillStyle = '#bdbdbd';
-    box(70, b - 48, 40, 34, 14); box(90, b - 74, 36, 32, 12); box(52, b - 40, 30, 14, 7);
-    box(76, b - 18, 11, step ? 12 : 18, 3); box(96, b - 18, 11, step ? 18 : 12, 3);
-    g.fillStyle = '#000'; g.beginPath(); g.arc(112, b - 62, 4, 0, 7); g.fill();
-    g.fillStyle = '#fff'; g.font = '700 22px "Golos Text",sans-serif'; g.textAlign = 'right';
-    g.fillText(`Рекорд ${best}   ${Math.floor(score)}`, W - 20, 38);
+    g.setTransform(k, 0, 0, k, 0, 0);
+    g.fillStyle = '#1f1929'; g.fillRect(0, 0, W, H);
+    if (day > 0) { const s = g.createLinearGradient(0, 0, 0, land); s.addColorStop(0, '#5b4a86'); s.addColorStop(1, '#e59ab4'); g.globalAlpha = day; g.fillStyle = s; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+    paint([dot(W - 46, 34, 13, '#ffe9c9')]);
+    g.globalAlpha = .6; [[.18, .17], [.42, .09], [.61, .24], [.3, .33], [.86, .4], [.74, .12], [.07, .3]].forEach(([a, b]) => paint([dot(W * a, H * b, .9, '#fff')])); g.globalAlpha = 1;
+    for (let x = -(run * .18 % LOOP); x < W; x += LOOP) at(x, land - 60, () => { g.fillStyle = '#4a3a58'; g.fill(hills); });
+    g.fillStyle = '#2c2338'; g.fillRect(0, land, W, H - land); g.fillStyle = '#7a6688'; g.fillRect(0, land, W, 1.5);
+    for (let x = -(run % LOOP); x < W; x += LOOP) at(x, land + 6, () => { g.strokeStyle = '#7a6688'; g.lineWidth = 2.2; g.lineCap = 'round'; g.stroke(dots); });
+    list.forEach(o => at(o.x, land - (o.pic ? 46 : 24 + o.y), () => paint(o.pic || wings[Math.floor(time * 6) % 2])));
+    at(HOME, land - 46 - y, () => paint(poses[state === 'over' ? 4 : state === 'ready' ? 0 : y ? 3 : 1 + Math.floor(time * 9) % 2]));
+    if (best) text('Рекорд ' + digits(best), 14, 22, 10, 'rgba(255,255,255,.65)', 'left', 500);
+    text(digits(score()), W - 14, 23, 14, '#fff', 'right');
     if (state !== 'run') {
-      g.textAlign = 'center';
-      g.fillText(state === 'over' ? 'Ещё раз? Клик или пробел' : 'Клик или пробел: прыжок', W / 2, 120);
+      const c = W / 2, t = Math.max(38, land / 2 - 40), dead = state === 'over';
+      text(dead ? (record ? 'Новый рекорд!' : 'Врезались') : 'Динозаврик', c, t, 18, '#fff', 'center');
+      text(dead ? 'Очки: ' + score() : 'Клик или пробел: прыжок', c, t + 17, 10.5, 'rgba(255,255,255,.8)', 'center', 500);
+      g.fillStyle = PINK; g.beginPath(); g.roundRect(c - 42, t + 28, 84, 27, 8); g.fill();
+      text(dead ? 'Ещё раз' : 'Играть', c, t + 45.5, 12, '#1b1c2b', 'center');
     }
   }
+  function add() {
+    const fit = kinds.filter(o => speed >= o.from), o = fit[Math.floor(Math.random() * fit.length)];
+    list.push({ x: W + 10, w: o.w, h: o.h, y: o.y || 0, pic: o.pic }); next = speed * (.95 + Math.random() * .9) + o.w;
+  }
+  function step(dt) {
+    const d = speed * dt; time += dt; run += d; speed = Math.min(FAST, SLOW + run / 100);
+    day = Math.min(1, Math.max(0, day + (Math.floor(score() / 300) % 2 ? dt : -dt) / 1.2));
+    if (y > 0) { v -= G * (down ? 2.4 : 1) * dt; y += v * dt; if (y <= 0) y = v = 0; }
+    next -= d; if (next <= 0) add();
+    list.forEach(o => o.x -= d * (o.pic ? 1 : 1.08)); list = list.filter(o => o.x > -60);
+    return list.some(o => o.x + 3 < HOME + 36 && o.x + o.w - 3 > HOME + 12 && y < o.y + o.h - 3 && y + 42 > o.y + 2);
+  }
   function tick(t) {
-    const dt = Math.min(.033, (t - last) / 1000 || 0); last = t;
-    vy -= 2100 * dt; y = Math.max(0, y + vy * dt); if (y === 0) vy = 0;
-    speed += 9 * dt; score += 10 * dt;
-    cacti.forEach(c => c.x -= speed * dt);
-    if (cacti.at(-1).x < W - 270 - Math.random() * 260) cacti.push({ x: W + 20, h: 40 + Math.random() * 34 });
-    if (cacti[0].x < -40) cacti.shift();
-    if (cacti.some(c => c.x < 116 && c.x + 18 > 74 && y < c.h - 8)) {
-      state = 'over'; best = Math.max(best, Math.floor(score));
-      try { localStorage.setItem('dino', best); } catch {}
+    let dt = (t - last) / 1000; last = t;
+    if (!(dt > 0 && dt < .25)) dt = 0;                        // вкладку прятали: игра ждала
+    for (; dt > 0 && state === 'run'; dt -= 1 / 60) if (step(Math.min(dt, 1 / 60))) {
+      state = 'over'; over = performance.now(); record = score() > best;
+      if (record) { best = score(); try { localStorage.setItem('dino2', best); } catch {} }
     }
     draw();
     if (state === 'run' && visible) raf = requestAnimationFrame(tick);
   }
   function go() { cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(tick); }
   function jump() {
-    if (state !== 'run') { reset(); state = 'run'; vy = 700; go(); }
-    else if (y === 0) vy = 700;
+    if (state === 'run') { if (!y) { v = JUMP; y = .01; } return; }
+    if (state === 'over' && performance.now() - over < 450) return;   // лишнее нажатие не запускает игру сразу
+    reset(); state = 'run'; go();
   }
   cv.addEventListener('pointerdown', e => { e.preventDefault(); cv.focus({ preventScroll: true }); jump(); });
-  cv.addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); if (!e.repeat) jump(); } });
+  cv.addEventListener('keydown', e => {
+    if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); if (!e.repeat) jump(); }
+    else if (e.code === 'ArrowDown' && state === 'run') { e.preventDefault(); down = true; }
+  });
+  cv.addEventListener('keyup', e => { if (e.code === 'ArrowDown') down = false; });
+  cv.addEventListener('blur', () => down = false);
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && state === 'run') go(); }).observe(cv);
-  reset(); draw();
-  document.fonts.ready.then(() => { if (state === 'idle') draw(); });
+  reset(); size(); new ResizeObserver(size).observe(cv);
+  document.fonts.load('700 18px "Golos Text"', 'Динозаврик').then(draw, () => {});
 })();
 
 // snow

@@ -112,7 +112,8 @@ kbd,code{font:700 13px ui-monospace,Consolas,monospace;background:#262626;border
 .seg button{min-height:44px;border-radius:10px;border:1px solid #333;background:#1c1c1c;font-weight:700;transition:.2s}
 .seg button:hover{border-color:#777}.seg button.on{background:#fff;color:#000}
 
-.dino canvas{width:100%;height:100%;object-fit:contain;cursor:pointer;touch-action:manipulation}
+.dino{background:#1f1929}
+.dino canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;touch-action:manipulation}
 
 .marker{position:absolute;left:50%;top:50%;width:110px;height:110px;margin:-55px;opacity:0;
   background:linear-gradient(45deg,transparent 47%,#fff 47% 53%,transparent 53%),linear-gradient(-45deg,transparent 47%,#fff 47% 53%,transparent 53%);
@@ -214,3 +215,7 @@ dialog::backdrop{background:#000c}
 dialog p{color:var(--muted);margin:10px 0}
 dialog form{margin-top:18px}
 @media(max-width:900px){.build{grid-template-columns:minmax(0,1fr)}.more ul{columns:1}}
+
+/* подпись на картинке, как белая кнопка в «Дополнениях» лаунчера */
+.own{position:absolute;left:12px;bottom:12px;display:flex;align-items:center;gap:6px;height:29px;padding:0 11px 0 8px;border-radius:9px;background:#fff;color:#0b0b0b;font-size:12.5px;font-weight:600}
+.own svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
