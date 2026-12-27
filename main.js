@@ -1,16 +1,21 @@
-// СЮДА вставить прямую ссылку с GitHub, например:
-// 'https://github.com/НИК/РЕПОЗИТОРИЙ/releases/latest/download/Launcher.exe'
-const DOWNLOAD_URL = 'https://github.com/weideriii/customize/releases/latest/download/CUSTOMIZE.exe';
+// Кнопки сами берут .exe из самого нового релиза. Если GitHub API не ответил,
+// остаётся ссылка из HTML на страницу релиза, где файл можно скачать вручную.
+const REPO = 'customize-launcher/customize';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-$$('.js-download').forEach(a => {
-  if (DOWNLOAD_URL) a.href = DOWNLOAD_URL;
-  else a.setAttribute('aria-disabled', 'true');
-});
-if (DOWNLOAD_URL) $$('.js-note').forEach(n => n.textContent = 'Версия 0.2.18 для Windows, 114 МБ');
+fetch(`https://api.github.com/repos/${REPO}/releases/latest`)
+  .then(r => r.ok ? r.json() : Promise.reject(r.status))
+  .then(rel => {
+    const exe = rel.assets.find(a => a.name.toLowerCase().endsWith('.exe'));
+    if (!exe) return;
+    $$('.js-download').forEach(a => a.href = exe.browser_download_url);
+    const version = rel.tag_name.replace(/^v\.?/i, '');
+    $$('.js-note').forEach(n => n.textContent = `Версия ${version} для Windows, ${Math.round(exe.size / 1048576)} МБ`);
+  })
+  .catch(() => {});
 
 // reveal
 const io = new IntersectionObserver(es => es.forEach(e => {

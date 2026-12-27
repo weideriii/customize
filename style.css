@@ -172,3 +172,17 @@ footer{border-top:1px solid var(--line);padding:26px 20px;text-align:center;colo
   .shot{transform:none}
   .js .reveal{opacity:1;transform:none}
 }
+
+.card-price{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px}
+.card-price strong{display:block;font-size:40px;font-weight:900;margin:10px 0}
+.card-price p{color:var(--muted);font-size:15px;margin-top:8px}
+.card-price a,.doc a{text-decoration:underline;text-underline-offset:3px}
+footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin-bottom:12px}
+footer nav a:hover{color:#fff}
+.nav .back{margin-left:auto}
+.doc{width:min(780px,100% - 40px);margin:0 auto;padding:110px 0 70px}
+.doc h1{font-size:clamp(26px,4.5vw,40px);letter-spacing:0;line-height:1.15;margin:0}
+.doc .date{color:var(--muted);margin:10px 0 24px;font-size:14px}
+.doc h2{text-align:left;font-size:21px;margin:32px 0 10px}
+.doc p{color:#cfcfcf;margin-bottom:10px;font-size:16px}
+.doc .date{color:var(--muted)}
