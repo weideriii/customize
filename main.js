@@ -1,6 +1,6 @@
 // Кнопки сами берут .exe из самого нового релиза. Если GitHub API не ответил,
 // остаётся ссылка из HTML на страницу релиза, где файл можно скачать вручную.
-const REPO = 'customize-launcher/customize';
+const REPO = 'weideriii/customize';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
