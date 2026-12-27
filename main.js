@@ -137,14 +137,19 @@ $('#hit').onclick = e => {
     o.connect(g).connect(c.destination); o.start(t); o.stop(t + .17);
   });
 };
+// выстрел дигла из сборки: файл качаем заранее, играем только по нажатию
+const loadDeagle = () => fetch('deagle.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status));
+let deagleFile = loadDeagle(), deagle;
+deagleFile.catch(() => {});
 $('#shoot').onclick = e => {
   restart(e.currentTarget);
-  tone((c, t) => {
-    const len = c.sampleRate * .3, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 4);
-    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
-    s.buffer = buf; f.type = 'lowpass'; f.frequency.value = 1800; g.gain.value = .35;
-    s.connect(f).connect(g).connect(c.destination); s.start(t);
+  tone(async c => {
+    try {
+      deagle ||= deagleFile.then(b => c.decodeAudioData(b));
+      const s = c.createBufferSource(), g = c.createGain();
+      s.buffer = await deagle; g.gain.value = .6;
+      s.connect(g).connect(c.destination); s.start();
+    } catch { deagle = null; deagleFile = loadDeagle(); deagleFile.catch(() => {}); }
   });
 };
 
